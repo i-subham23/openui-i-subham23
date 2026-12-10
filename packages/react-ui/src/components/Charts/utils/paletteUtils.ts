@@ -96,6 +96,16 @@ export const getDistributedColors = (colors: string[], dataLength: number): stri
 };
 
 /**
+ * Colors for a categorical palette: series take the palette's colors in order and
+ * cycle when there are more series than colors.
+ */
+export const getOrderedColors = (colors: string[], dataLength: number): string[] => {
+  const n = colors.length;
+  if (n === 0 || dataLength <= 0) return [];
+  return Array.from({ length: dataLength }, (_, i) => colors[i % n]!);
+};
+
+/**
  * Resolve the color ramp for a chart, in priority order:
  *   1. `customPalette`            — explicit per-call override (a raw array)
  *   2. `theme[themePaletteName]`  — the per-type token (e.g. `barChartPalette`)
@@ -116,9 +126,11 @@ export const resolvePalette = (
 };
 
 /**
- * Distributed series colors for a chart, themed via the react-ui ThemeProvider.
+ * Series colors for a chart, themed via the react-ui ThemeProvider.
  * `themePaletteName` is the per-type token the chart asks for (callers pass
  * `"barChartPalette"`, `"lineChartPalette"`, … or `"defaultChartPalette"`).
+ * Colors are distributed from the middle of the palette, or taken in order when
+ * the theme sets `categoricalChartPalette`.
  */
 export const useChartPalette = ({
   customPalette,
@@ -131,10 +143,13 @@ export const useChartPalette = ({
 }) => {
   const { theme } = useTheme();
   const palette = resolvePalette(theme, themePaletteName, customPalette);
+  const categorical = theme.categoricalChartPalette === true;
 
   return useMemo(() => {
-    return getDistributedColors(palette, dataLength);
-  }, [palette, dataLength]);
+    return categorical
+      ? getOrderedColors(palette, dataLength)
+      : getDistributedColors(palette, dataLength);
+  }, [palette, dataLength, categorical]);
 };
 
 /**

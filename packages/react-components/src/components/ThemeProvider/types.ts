@@ -24,6 +24,19 @@ export type ChartPaletteKey = (typeof CHART_PALETTE_KEYS)[number];
 
 export type ChartColorPalette = { [K in ChartPaletteKey]?: string[] };
 
+/** Theme keys that change how chart palettes are read, rather than holding a palette. */
+export const CHART_PALETTE_OPTION_KEYS = ["categoricalChartPalette"] as const;
+
+/** How chart components read the theme's chart palettes. */
+export interface ChartPaletteOptions {
+  /**
+   * Read chart palettes as categorical: series take colours in order (1, 2, 3, …) and
+   * cycle when there are more series than colours. When unset, colours are picked
+   * outward from the middle of the palette, which suits a sequential ramp.
+   */
+  categoricalChartPalette?: boolean;
+}
+
 /**
  * Color-related design tokens: surfaces, text, interactive states, borders,
  * and chat UI colors. All values are `oklch()` strings.
@@ -31,7 +44,7 @@ export type ChartColorPalette = { [K in ChartPaletteKey]?: string[] };
  * Derived from `defaultTheme.ts` via the swatch system; every property is
  * optional so consumers can override individual tokens.
  */
-export interface ColorTheme extends ChartColorPalette {
+export interface ColorTheme extends ChartColorPalette, ChartPaletteOptions {
   // Surface colors
   background?: string;
   foreground?: string;

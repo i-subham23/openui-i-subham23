@@ -134,3 +134,32 @@ describe("chart palette flow (theme -> useTheme -> useChartPalette)", () => {
     expect(warnSpy).not.toHaveBeenCalled();
   });
 });
+
+describe("categoricalChartPalette", () => {
+  const palette = ["#4f46e5", "#f97316", "#059669", "#8b5cf6", "#0ea5e9", "#e11d48"];
+
+  const colorsFor = (theme: Theme, dataLength: number) => {
+    let colors: string[] = [];
+    const Probe = () => {
+      colors = useChartPalette({ themePaletteName: "barChartPalette", dataLength });
+      return null;
+    };
+    renderToString(
+      <ThemeProvider lightTheme={theme}>
+        <Probe />
+      </ThemeProvider>,
+    );
+    return colors;
+  };
+
+  it("gives series the theme palette's colors in order", () => {
+    const theme = createTheme({ barChartPalette: palette, categoricalChartPalette: true });
+    expect(colorsFor(theme, 2)).toEqual(["#4f46e5", "#f97316"]);
+    expect(colorsFor(theme, 7)).toEqual([...palette, "#4f46e5"]);
+    expect(warnSpy).not.toHaveBeenCalled();
+  });
+
+  it("keeps the center-out distribution when unset", () => {
+    expect(colorsFor({ barChartPalette: palette }, 2)).toEqual(["#059669", "#0ea5e9"]);
+  });
+});

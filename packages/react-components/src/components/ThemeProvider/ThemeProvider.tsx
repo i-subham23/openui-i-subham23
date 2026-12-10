@@ -114,7 +114,12 @@ function cssSafeId(id: string): string {
 
 function validateThemeObject(themeObj: Theme, propName: string) {
   for (const [key, value] of Object.entries(themeObj)) {
-    if (value !== undefined && typeof value !== "string" && !Array.isArray(value)) {
+    if (
+      value !== undefined &&
+      typeof value !== "string" &&
+      typeof value !== "boolean" &&
+      !Array.isArray(value)
+    ) {
       warnOnce(
         `non-string:${propName}:${key}`,
         `[OpenUI] ${propName} key "${key}" has a non-string value (${typeof value}). All theme values should be strings.`,

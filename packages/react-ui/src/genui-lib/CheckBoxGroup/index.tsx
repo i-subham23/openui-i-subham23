@@ -43,7 +43,10 @@ export const CheckBoxGroup = defineComponent({
     const field = useStateField(props.name, props.value);
     const rules = React.useMemo(() => parseStructuredRules(props.rules), [props.rules]);
     const hasRules = rules.length > 0;
-    const items = (props.items ?? []) as Array<SubComponentOf<CheckBoxItemProps>>;
+    const items = React.useMemo(
+      () => (props.items ?? []) as Array<SubComponentOf<CheckBoxItemProps>>,
+      [props.items],
+    );
 
     // Aggregate: map of item name → checked boolean
     const getAggregate = React.useCallback((): Record<string, boolean> => {

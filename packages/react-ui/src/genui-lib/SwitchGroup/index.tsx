@@ -38,7 +38,10 @@ export const SwitchGroup = defineComponent({
     const formName = useFormName();
 
     const field = useStateField(props.name, props.value);
-    const items = (props.items ?? []) as Array<SubComponentOf<SwitchItemProps>>;
+    const items = React.useMemo(
+      () => (props.items ?? []) as Array<SubComponentOf<SwitchItemProps>>,
+      [props.items],
+    );
 
     // Aggregate: map of item name → checked boolean
     const getAggregate = React.useCallback((): Record<string, boolean> => {

@@ -1,6 +1,6 @@
 import { scaleLinear } from "d3-scale";
 import { describe, expect, it } from "vitest";
-import { measureYAxisWidth, numberTickFormatter } from "./styleUtils";
+import { createAxisTickFormatter, measureYAxisWidth, numberTickFormatter } from "./styleUtils";
 
 // Deterministic stand-in for canvas text metrics: width == 10px per character.
 // (Real CanvasRenderingContext2D isn't available under vitest's node env; the
@@ -31,7 +31,25 @@ describe("numberTickFormatter", () => {
   });
 });
 
+describe("createAxisTickFormatter", () => {
+  it.each([
+    { ticks: [0, 0.005, 0.01, 0.015, 0.02], labels: ["0", "0.005", "0.010", "0.015", "0.020"] },
+    { ticks: [-0.5, 0, 0.5, 1], labels: ["-0.5", "0", "0.5", "1.0"] },
+    { ticks: [0.3, 0.2, 0.1], labels: ["0.3", "0.2", "0.1"] },
+    { ticks: [5, 10, 15, 20], labels: ["5", "10", "15", "20"] },
+    { ticks: [2000, 4000, 6000, 8000, 10000], labels: ["2.0K", "4.0K", "6.0K", "8.0K", "10K"] },
+    { ticks: [0.125], labels: ["0.13"] },
+  ])("formats a tick set with spacing-based precision: $ticks", ({ ticks, labels }) => {
+    expect(ticks.map(createAxisTickFormatter(ticks))).toEqual(labels);
+  });
+});
+
 describe("measureYAxisWidth sizes against the rendered ticks (F4)", () => {
+  it("reserves width for decimal labels formatted at the tick gap's precision", () => {
+    const ticks = scaleLinear().domain([0, 0.031]).nice().ticks(6);
+    expect(measureYAxisWidth(ticks, mockContext)).toBe(5 * 10 + PADDING);
+  });
+
   it("reserves width for the .nice() top tick, not the raw data max", () => {
     // data max 950 → .nice() domain [0, 1000] → top tick 1000 → "1.0K" (4 chars).
     // The OLD hook measured the raw "950" (3 chars) and the real "1.0K" clipped.

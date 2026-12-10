@@ -20,6 +20,23 @@ const numberTickFormatter = (value: number) => {
   return String(value);
 };
 
+const createAxisTickFormatter = (ticks: number[]): ((value: number) => string) => {
+  const [first, second] = ticks;
+  if (first === undefined || second === undefined) return numberTickFormatter;
+
+  const gap = Math.abs(second - first);
+  if (!Number.isFinite(gap) || gap === 0) return numberTickFormatter;
+
+  // Account for rounding in the subtraction, e.g. 0.3 - 0.2 is just below 0.1.
+  const roundingError = Math.max(Math.abs(first), Math.abs(second)) * Number.EPSILON;
+  const precision = Math.max(0, -Math.floor(Math.log10(gap + roundingError)));
+
+  return (value) => {
+    if (value === 0 || Math.abs(value) >= 1000) return numberTickFormatter(value);
+    return precision <= 100 ? value.toFixed(precision) : value.toString();
+  };
+};
+
 const DEFAULT_MIN_Y_AXIS_WIDTH = 20;
 const DEFAULT_MAX_Y_AXIS_WIDTH = 200;
 const DEFAULT_Y_AXIS_PADDING = 10;
@@ -33,13 +50,14 @@ const measureYAxisWidth = (
   const maxWidth = options?.maxWidth ?? DEFAULT_MAX_Y_AXIS_WIDTH;
   const padding = options?.padding ?? DEFAULT_Y_AXIS_PADDING;
 
+  const formatTick = createAxisTickFormatter(ticks);
   let maxTextWidth = 0;
   for (const tick of ticks) {
-    const w = context.measureText(numberTickFormatter(tick)).width;
+    const w = context.measureText(formatTick(tick)).width;
     if (w > maxTextWidth) maxTextWidth = w;
   }
 
   return Math.max(minWidth, Math.min(maxWidth, Math.ceil(maxTextWidth) + padding));
 };
 
-export { measureYAxisWidth, numberTickFormatter };
+export { createAxisTickFormatter, measureYAxisWidth, numberTickFormatter };

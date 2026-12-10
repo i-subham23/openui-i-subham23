@@ -30,7 +30,6 @@ import { getDataKeys, toChartData } from "../../utils/dataUtils";
 import { buildColumnKeys } from "../../utils/heatmapUtils";
 import { parseLineHeight } from "../../utils/labelWrap";
 import { useChartPalette } from "../../utils/paletteUtils";
-import { numberTickFormatter } from "../../utils/styleUtils";
 import { useCanvasContextForLabelSize } from "../core/useCanvasContextForLabelSize";
 import { useChartShell } from "../core/useChartShell";
 import { useSeriesVisibility } from "../core/useSeriesVisibility";
@@ -117,7 +116,7 @@ export interface HorizontalBarRow {
  * - `legendRef`, `containerStyle` — wire the legend + container.
  * - `dataKeys` (visible series), `colors` (parallel to `dataKeys`),
  *   `legendItems` (ALL series), `labelHeight` (measured band height).
- * - `valueScale` (zero-anchored, `.nice()`), `ticks`, `formatTick`.
+ * - `valueScale` (zero-anchored, `.nice()`), `ticks`.
  * - `rows` (one `HorizontalBarRow` per category, data order), `rowOffsets`,
  *   `groupHeight` (uniform row height, for the hover crosshair band),
  *   `snapPositions`, `contentHeight` (raw), `svgHeight` (drawn, incl. pad),
@@ -471,7 +470,6 @@ export function useHorizontalBarChartOrchestrator<T extends BarChartData>(
 
     valueScale,
     ticks,
-    formatTick: numberTickFormatter,
 
     rows,
     rowOffsets,

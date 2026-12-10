@@ -2,7 +2,7 @@
 
 import type { ScaleLinear } from "d3-scale";
 import React from "react";
-import { numberTickFormatter } from "../../../utils/styleUtils";
+import { createAxisTickFormatter } from "../../../utils/styleUtils";
 
 interface NumericXAxisProps {
   scale: ScaleLinear<number, number>;
@@ -31,6 +31,7 @@ export const NumericXAxis: React.FC<NumericXAxisProps> = ({
 }) => {
   const tickCount = Math.max(2, Math.floor(chartWidth / MIN_TICK_SPACING));
   const ticks = scale.ticks(tickCount);
+  const formatTick = createAxisTickFormatter(ticks);
 
   return (
     <g className={className}>
@@ -51,7 +52,7 @@ export const NumericXAxis: React.FC<NumericXAxisProps> = ({
             textAnchor={anchor}
             dominantBaseline="middle"
           >
-            {numberTickFormatter(tick)}
+            {formatTick(tick)}
           </text>
         );
       })}

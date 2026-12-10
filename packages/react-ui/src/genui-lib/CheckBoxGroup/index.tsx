@@ -3,6 +3,7 @@
 import {
   defineComponent,
   parseStructuredRules,
+  useFormName,
   useFormValidation,
   useIsStreaming,
   useStateField,
@@ -11,6 +12,7 @@ import {
 import React from "react";
 import { CheckBoxGroup as OpenUICheckBoxGroup } from "../../components/CheckBoxGroup";
 import { CheckBoxItem as OpenUICheckBoxItem } from "../../components/CheckBoxItem";
+import { useHydrateDefaultFieldValue } from "../formDefaultValueUtils";
 import { CheckBoxItemSchema, createCheckBoxGroupSchema } from "./schema";
 
 export { CheckBoxItemSchema } from "./schema";
@@ -35,12 +37,16 @@ export const CheckBoxGroup = defineComponent({
   description: "",
   component: ({ props }) => {
     const isStreaming = useIsStreaming();
+    const formName = useFormName();
     const formValidation = useFormValidation();
 
     const field = useStateField(props.name, props.value);
     const rules = React.useMemo(() => parseStructuredRules(props.rules), [props.rules]);
     const hasRules = rules.length > 0;
-    const items = (props.items ?? []) as Array<SubComponentOf<CheckBoxItemProps>>;
+    const items = React.useMemo(
+      () => (props.items ?? []) as Array<SubComponentOf<CheckBoxItemProps>>,
+      [props.items],
+    );
 
     // Aggregate: map of item name → checked boolean
     const getAggregate = React.useCallback((): Record<string, boolean> => {
@@ -52,13 +58,30 @@ export const CheckBoxGroup = defineComponent({
       return result;
     }, [field.value, items]);
 
+    // Only an explicitly checked item counts as a default worth storing.
+    const defaultValue = React.useMemo(() => {
+      if (field.isReactive || !items.some((item) => item.props.defaultChecked)) return undefined;
+      return Object.fromEntries(
+        items.map((item) => [item.props.name, item.props.defaultChecked ?? false]),
+      );
+    }, [field.isReactive, items]);
+
+    useHydrateDefaultFieldValue({
+      formName,
+      componentType: "CheckBoxGroup",
+      name: field.name,
+      existingValue: field.value,
+      defaultValue,
+    });
+    const validationValue = field.value ?? defaultValue;
+
     React.useEffect(() => {
       if (!isStreaming && hasRules && formValidation) {
-        formValidation.registerField(field.name, rules, () => field.value);
+        formValidation.registerField(field.name, rules, () => validationValue);
         return () => formValidation.unregisterField(field.name);
       }
       return undefined;
-    }, [field.name, field.value, formValidation, hasRules, isStreaming, rules]);
+    }, [field.name, formValidation, hasRules, isStreaming, rules, validationValue]);
 
     if (!items.length) return null;
 

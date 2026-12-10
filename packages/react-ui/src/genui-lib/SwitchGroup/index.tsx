@@ -2,6 +2,7 @@
 
 import {
   defineComponent,
+  useFormName,
   useIsStreaming,
   useStateField,
   type SubComponentOf,
@@ -9,6 +10,7 @@ import {
 import React from "react";
 import { SwitchGroup as OpenUISwitchGroup } from "../../components/SwitchGroup";
 import { SwitchItem as OpenUISwitchItem } from "../../components/SwitchItem";
+import { useHydrateDefaultFieldValue } from "../formDefaultValueUtils";
 import { SwitchItemSchema, createSwitchGroupSchema } from "./schema";
 
 export { SwitchItemSchema } from "./schema";
@@ -33,9 +35,13 @@ export const SwitchGroup = defineComponent({
   description: "Group of switch toggles",
   component: ({ props }) => {
     const isStreaming = useIsStreaming();
+    const formName = useFormName();
 
     const field = useStateField(props.name, props.value);
-    const items = (props.items ?? []) as Array<SubComponentOf<SwitchItemProps>>;
+    const items = React.useMemo(
+      () => (props.items ?? []) as Array<SubComponentOf<SwitchItemProps>>,
+      [props.items],
+    );
 
     // Aggregate: map of item name → checked boolean
     const getAggregate = React.useCallback((): Record<string, boolean> => {
@@ -46,6 +52,22 @@ export const SwitchGroup = defineComponent({
       }
       return result;
     }, [field.value, items]);
+
+    // Only an explicitly checked item counts as a default worth storing.
+    const defaultValue = React.useMemo(() => {
+      if (field.isReactive || !items.some((item) => item.props.defaultChecked)) return undefined;
+      return Object.fromEntries(
+        items.map((item) => [item.props.name, item.props.defaultChecked ?? false]),
+      );
+    }, [field.isReactive, items]);
+
+    useHydrateDefaultFieldValue({
+      formName,
+      componentType: "SwitchGroup",
+      name: field.name,
+      existingValue: field.value,
+      defaultValue,
+    });
 
     if (!items.length) return null;
 

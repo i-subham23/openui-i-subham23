@@ -7,6 +7,8 @@ import {
   useFormValidation,
   useIsStreaming,
   useStateField,
+  validate,
+  type ParsedRule,
 } from "@openuidev/react-lang";
 import React from "react";
 import { SliderBlock as OpenUISliderBlock } from "../../components/Slider";
@@ -14,6 +16,10 @@ import { useHydrateDefaultFieldValue } from "../formDefaultValueUtils";
 import { SliderSchema } from "./schema";
 
 export { SliderSchema } from "./schema";
+
+function getValidationValue(values: number[] | undefined, rules: ParsedRule[]) {
+  return values?.find((value) => validate(value, rules) !== undefined) ?? values?.[0];
+}
 
 export const Slider = defineComponent({
   name: "Slider",
@@ -41,7 +47,9 @@ export const Slider = defineComponent({
 
     React.useEffect(() => {
       if (!isStreaming && hasRules && formValidation) {
-        formValidation.registerField(field.name, rules, () => validationValue);
+        formValidation.registerField(field.name, rules, () =>
+          getValidationValue(validationValue, rules),
+        );
         return () => formValidation.unregisterField(field.name);
       }
       return undefined;
@@ -59,7 +67,7 @@ export const Slider = defineComponent({
         onValueCommit={(vals: number[]) => {
           field.setValue(vals);
           if (hasRules) {
-            formValidation?.validateField(field.name, vals[0], rules);
+            formValidation?.validateField(field.name, getValidationValue(vals, rules), rules);
           }
         }}
         disabled={isStreaming}

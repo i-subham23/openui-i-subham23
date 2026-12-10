@@ -3,12 +3,14 @@
 import {
   defineComponent,
   parseStructuredRules,
+  useFormName,
   useFormValidation,
   useIsStreaming,
   useStateField,
 } from "@openuidev/react-lang";
 import React from "react";
 import { SliderBlock as OpenUISliderBlock } from "../../components/Slider";
+import { useHydrateDefaultFieldValue } from "../formDefaultValueUtils";
 import { SliderSchema } from "./schema";
 
 export { SliderSchema } from "./schema";
@@ -19,20 +21,31 @@ export const Slider = defineComponent({
   description: "Numeric slider input; supports continuous and discrete (stepped) variants",
   component: ({ props }) => {
     const isStreaming = useIsStreaming();
+    const formName = useFormName();
     const formValidation = useFormValidation();
 
     const field = useStateField(props.name, props.value);
     const rules = React.useMemo(() => parseStructuredRules(props.rules), [props.rules]);
     const hasRules = rules.length > 0;
     const value = field.value ?? props.defaultValue;
+    const defaultValue = field.isReactive ? undefined : props.defaultValue;
+    const validationValue = field.value ?? defaultValue;
+
+    useHydrateDefaultFieldValue({
+      formName,
+      componentType: "Slider",
+      name: field.name,
+      existingValue: field.value,
+      defaultValue,
+    });
 
     React.useEffect(() => {
       if (!isStreaming && hasRules && formValidation) {
-        formValidation.registerField(field.name, rules, () => field.value);
+        formValidation.registerField(field.name, rules, () => validationValue);
         return () => formValidation.unregisterField(field.name);
       }
       return undefined;
-    }, [field.name, field.value, formValidation, hasRules, isStreaming, rules]);
+    }, [field.name, formValidation, hasRules, isStreaming, rules, validationValue]);
 
     return (
       <OpenUISliderBlock

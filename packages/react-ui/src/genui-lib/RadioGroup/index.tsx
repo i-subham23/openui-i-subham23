@@ -4,6 +4,7 @@ import {
   defineComponent,
   parseStructuredRules,
   reactive,
+  useFormName,
   useFormValidation,
   useIsStreaming,
   useStateField,
@@ -12,6 +13,7 @@ import React from "react";
 import { z } from "zod/v4";
 import { RadioGroup as OpenUIRadioGroup } from "../../components/RadioGroup";
 import { RadioItem as OpenUIRadioItem } from "../../components/RadioItem";
+import { useHydrateDefaultFieldValue } from "../formDefaultValueUtils";
 import { rulesSchema } from "../rules";
 import { RadioItemSchema } from "./schema";
 
@@ -36,6 +38,7 @@ export const RadioGroup = defineComponent({
   description: "",
   component: ({ props }) => {
     const isStreaming = useIsStreaming();
+    const formName = useFormName();
     const formValidation = useFormValidation();
 
     const field = useStateField(props.name, props.value);
@@ -46,14 +49,24 @@ export const RadioGroup = defineComponent({
     }>;
 
     const value = field.value ?? props.defaultValue;
+    const defaultValue = !field.isReactive && items.length > 0 ? props.defaultValue : undefined;
+    const validationValue = field.value ?? defaultValue;
+
+    useHydrateDefaultFieldValue({
+      formName,
+      componentType: "RadioGroup",
+      name: field.name,
+      existingValue: field.value,
+      defaultValue,
+    });
 
     React.useEffect(() => {
       if (!isStreaming && hasRules && formValidation) {
-        formValidation.registerField(field.name, rules, () => field.value);
+        formValidation.registerField(field.name, rules, () => validationValue);
         return () => formValidation.unregisterField(field.name);
       }
       return undefined;
-    }, [field.name, field.value, formValidation, hasRules, isStreaming, rules]);
+    }, [field.name, formValidation, hasRules, isStreaming, rules, validationValue]);
 
     if (!items.length) return null;
 

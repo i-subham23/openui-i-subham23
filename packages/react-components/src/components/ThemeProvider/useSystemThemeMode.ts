@@ -1,21 +1,17 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { safeMatchMedia } from "../../utils/browserApis";
 import type { ThemeMode } from "./types";
 
 const mediaQuery = "(prefers-color-scheme: dark)";
 
-const getMediaQuery = () =>
-  typeof window !== "undefined" && typeof window.matchMedia === "function"
-    ? window.matchMedia(mediaQuery)
-    : undefined;
-
-const getSnapshot = (): ThemeMode => (getMediaQuery()?.matches ? "dark" : "light");
+const getSnapshot = (): ThemeMode => (safeMatchMedia(mediaQuery)?.matches ? "dark" : "light");
 
 const getServerSnapshot = (): ThemeMode => "light";
 
 const subscribe = (onStoreChange: () => void): (() => void) => {
-  const query = getMediaQuery();
+  const query = safeMatchMedia(mediaQuery);
   if (!query) return () => {};
 
   query.addEventListener("change", onStoreChange);

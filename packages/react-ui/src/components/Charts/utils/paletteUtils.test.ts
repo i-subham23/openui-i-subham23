@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ChartColorPalette } from "../../ThemeProvider";
 import {
   getDistributedColors,
+  getOrderedColors,
   OCEAN_DEFAULT,
   orientRampToSurface,
   resolvePalette,
@@ -99,6 +100,26 @@ describe("getDistributedColors (center-out distribution over a ramp)", () => {
   it("returns [] for an empty palette or non-positive length", () => {
     expect(getDistributedColors([], 5)).toEqual([]);
     expect(getDistributedColors(["#a"], 0)).toEqual([]);
+  });
+});
+
+describe("getOrderedColors (categorical palettes)", () => {
+  const brand = ["#4f46e5", "#f97316", "#059669", "#8b5cf6", "#0ea5e9", "#e11d48"];
+
+  it("gives series the palette's colors in order", () => {
+    expect(getOrderedColors(brand, 1)).toEqual(["#4f46e5"]);
+    expect(getOrderedColors(brand, 2)).toEqual(["#4f46e5", "#f97316"]);
+    expect(getOrderedColors(brand, 3)).toEqual(["#4f46e5", "#f97316", "#059669"]);
+  });
+
+  it("cycles when there are more series than colors", () => {
+    expect(getOrderedColors(brand, 8)).toEqual([...brand, "#4f46e5", "#f97316"]);
+    expect(getOrderedColors(["#only"], 3)).toEqual(["#only", "#only", "#only"]);
+  });
+
+  it("returns [] for an empty palette or non-positive length", () => {
+    expect(getOrderedColors([], 5)).toEqual([]);
+    expect(getOrderedColors(brand, 0)).toEqual([]);
   });
 });
 

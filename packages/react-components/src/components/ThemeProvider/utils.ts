@@ -1,5 +1,5 @@
 import { defaultLightTheme } from "./defaultTheme";
-import { CHART_PALETTE_KEYS, Theme } from "./types";
+import { CHART_PALETTE_KEYS, CHART_PALETTE_OPTION_KEYS, Theme } from "./types";
 
 /**
  * Convert a camel case string to a kebab case string.
@@ -29,7 +29,7 @@ export function themeToCssVars(theme: Record<string, unknown>, prefix = "openui"
 
 /**
  * Every theme key accepted at runtime: all keys present in the default themes
- * plus the chart palette keys, which are declared only on the type (a default
+ * plus the chart palette keys and palette options, which are declared only on the type (a default
  * palette would override the per-chart `theme` prop fallback in
  * useChartPalette). `CHART_PALETTE_KEYS` in types.ts is the single source the
  * `ChartColorPalette` type itself derives from. Shared by `createTheme()` and
@@ -38,6 +38,7 @@ export function themeToCssVars(theme: Record<string, unknown>, prefix = "openui"
 export const KNOWN_THEME_KEYS: ReadonlySet<string> = new Set([
   ...Object.keys(defaultLightTheme),
   ...CHART_PALETTE_KEYS,
+  ...CHART_PALETTE_OPTION_KEYS,
 ]);
 
 function levenshteinDistance(a: string, b: string): number {
